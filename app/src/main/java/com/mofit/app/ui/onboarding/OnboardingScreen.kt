@@ -295,7 +295,7 @@ private fun GoalStep(selected: String, onSelect: (String) -> Unit) {
 }
 
 @Composable
-private fun SelectionCard(
+fun SelectionCard(
     text: String,
     isSelected: Boolean,
     onClick: () -> Unit,

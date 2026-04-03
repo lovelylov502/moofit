@@ -16,6 +16,7 @@ import androidx.navigation.navArgument
 import com.mofit.app.data.repository.UserRepository
 import com.mofit.app.ui.onboarding.OnboardingScreen
 import com.mofit.app.ui.onboarding.OnboardingViewModel
+import com.mofit.app.ui.profile.ProfileScreen
 import com.mofit.app.ui.record.ManualInputScreen
 import com.mofit.app.ui.summary.SummaryScreen
 import com.mofit.app.ui.tracking.TrackingScreen
@@ -126,8 +127,9 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
         }
 
         composable(Screen.Profile.route) {
-            // Placeholder — phase 11에서 구현
-            androidx.compose.material3.Text("프로필")
+            ProfileScreen(
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }
