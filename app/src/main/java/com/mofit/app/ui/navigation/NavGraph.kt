@@ -1,0 +1,87 @@
+package com.mofit.app.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.mofit.app.data.repository.UserRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+sealed class Screen(val route: String) {
+    object Onboarding : Screen("onboarding")
+    object Main : Screen("main")
+    object Tracking : Screen("tracking")
+    object Summary : Screen("summary/{workoutId}") {
+        fun createRoute(workoutId: Long) = "summary/$workoutId"
+    }
+    object Profile : Screen("profile")
+}
+
+@HiltViewModel
+class NavViewModel @Inject constructor(
+    private val userRepository: UserRepository,
+) : ViewModel() {
+    suspend fun hasProfile(): Boolean = userRepository.hasProfile()
+}
+
+@Composable
+fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
+    val navController = rememberNavController()
+    var startDestination by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        startDestination = if (viewModel.hasProfile()) {
+            Screen.Main.route
+        } else {
+            Screen.Onboarding.route
+        }
+    }
+
+    if (startDestination == null) return
+
+    NavHost(navController = navController, startDestination = startDestination!!) {
+        composable(Screen.Onboarding.route) {
+            // Placeholder — phase 3에서 구현
+            androidx.compose.material3.Text("온보딩")
+        }
+
+        composable(Screen.Main.route) {
+            MainScreen(
+                onNavigateToTracking = {
+                    navController.navigate(Screen.Tracking.route)
+                },
+                onNavigateToProfile = {
+                    navController.navigate(Screen.Profile.route)
+                },
+            )
+        }
+
+        composable(Screen.Tracking.route) {
+            // Placeholder — phase 7에서 구현
+            androidx.compose.material3.Text("트래킹")
+        }
+
+        composable(
+            route = Screen.Summary.route,
+            arguments = listOf(navArgument("workoutId") { type = NavType.LongType }),
+        ) {
+            // Placeholder — phase 8에서 구현
+            androidx.compose.material3.Text("요약")
+        }
+
+        composable(Screen.Profile.route) {
+            // Placeholder — phase 11에서 구현
+            androidx.compose.material3.Text("프로필")
+        }
+    }
+}
