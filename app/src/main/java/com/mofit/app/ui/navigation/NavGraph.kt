@@ -16,6 +16,7 @@ import androidx.navigation.navArgument
 import com.mofit.app.data.repository.UserRepository
 import com.mofit.app.ui.onboarding.OnboardingScreen
 import com.mofit.app.ui.onboarding.OnboardingViewModel
+import com.mofit.app.ui.tracking.TrackingScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -76,8 +77,7 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
         }
 
         composable(Screen.Tracking.route) {
-            // Placeholder — phase 7에서 구현
-            androidx.compose.material3.Text("트래킹")
+            TrackingScreen()
         }
 
         composable(
