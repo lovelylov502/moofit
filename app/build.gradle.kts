@@ -6,6 +6,8 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+layout.buildDirectory = file("C:/tmp/moofit-build/app")
+
 android {
     namespace = "com.mofit.app"
     compileSdk = 35
@@ -41,6 +43,12 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    testOptions {
+        unitTests.all {
+            it.jvmArgs("-Dfile.encoding=UTF-8", "-Dsun.jnu.encoding=UTF-8")
+        }
     }
 }
 
