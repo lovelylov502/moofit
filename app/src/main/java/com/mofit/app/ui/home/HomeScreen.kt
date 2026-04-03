@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.mofit.app.ui.theme.Green
@@ -50,7 +51,7 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     ) {
         // 상단 타이틀 + 프로필 아이콘
         Row(
@@ -108,6 +109,17 @@ fun HomeScreen(
                     }
                 }
             } else {
+                val motivationalMessages = remember {
+                    listOf(
+                        "오늘도 한 세트 어때요?",
+                        "몸이 기억할 거예요, 시작해볼까요?",
+                        "어제보다 나은 오늘을 만들어봐요",
+                        "작은 시작이 큰 변화를 만들어요",
+                        "지금이 가장 좋은 타이밍이에요",
+                        "오늘의 한 세트가 내일의 자신감이 돼요",
+                    )
+                }
+                val message = remember { motivationalMessages.random() }
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -115,9 +127,10 @@ fun HomeScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "오늘 아직 운동 기록이 없어요",
+                        text = message,
                         style = MaterialTheme.typography.bodyLarge,
                         color = OnSurfaceVariant,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }

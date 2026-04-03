@@ -93,7 +93,7 @@ fun RecordScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 16.dp),
         ) {
             // 상단: 제목 + 뷰모드 토글
             Row(
@@ -167,9 +167,10 @@ fun RecordScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "아직 운동 기록이 없어요",
+                                text = "아직 운동 기록이 없어요\n첫 운동을 시작해보세요!",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = OnSurfaceVariant,
+                                textAlign = TextAlign.Center,
                             )
                         }
                     } else {

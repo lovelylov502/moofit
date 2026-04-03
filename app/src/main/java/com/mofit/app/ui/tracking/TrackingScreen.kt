@@ -1,7 +1,10 @@
 package com.mofit.app.ui.tracking
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.view.PreviewView
@@ -66,6 +69,7 @@ import com.mofit.app.util.formatSecondsToMmSs
 fun TrackingScreen(
     viewModel: TrackingViewModel = hiltViewModel(),
     onNavigateToSummary: (Long) -> Unit = {},
+    onNavigateBack: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var hasCameraPermission by remember {
@@ -74,10 +78,14 @@ fun TrackingScreen(
                 PackageManager.PERMISSION_GRANTED
         )
     }
+    var permissionDenied by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted -> hasCameraPermission = granted }
+    ) { granted ->
+        hasCameraPermission = granted
+        if (!granted) permissionDenied = true
+    }
 
     LaunchedEffect(Unit) {
         if (!hasCameraPermission) {
@@ -87,9 +95,73 @@ fun TrackingScreen(
 
     if (hasCameraPermission) {
         TrackingContent(viewModel = viewModel, onNavigateToSummary = onNavigateToSummary)
+    } else if (permissionDenied) {
+        CameraPermissionDeniedScreen(
+            onGoToSettings = {
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                    data = Uri.fromParts("package", context.packageName, null)
+                }
+                context.startActivity(intent)
+            },
+            onGoBack = onNavigateBack,
+        )
     } else {
         Box(Modifier.fillMaxSize().background(Background), contentAlignment = Alignment.Center) {
-            Text("카메라 권한이 필요합니다", color = OnSurface)
+            Text("카메라 권한 확인 중...", color = OnSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun CameraPermissionDeniedScreen(
+    onGoToSettings: () -> Unit,
+    onGoBack: () -> Unit,
+) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Background),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(32.dp),
+        ) {
+            Text(
+                text = "카메라 권한이 필요합니다",
+                color = OnSurface,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "스쿼트 자세를 감지하기 위해\n카메라가 필요해요",
+                color = OnSurfaceVariant,
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(32.dp))
+            Button(
+                onClick = onGoToSettings,
+                colors = ButtonDefaults.buttonColors(containerColor = Green),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+            ) {
+                Text("설정으로 이동", color = Background, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onGoBack,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+            ) {
+                Text("돌아가기", color = OnSurface, fontSize = 16.sp)
+            }
         }
     }
 }
@@ -107,6 +179,7 @@ private fun TrackingContent(
     var currentPose by remember { mutableStateOf<Pose?>(null) }
     var imageWidth by remember { mutableIntStateOf(640) }
     var imageHeight by remember { mutableIntStateOf(480) }
+    var cameraError by remember { mutableStateOf<String?>(null) }
 
     DisposableEffect(Unit) {
         onDispose {
@@ -115,18 +188,39 @@ private fun TrackingContent(
         }
     }
 
+    if (cameraError != null) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Background),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "카메라를 시작할 수 없습니다\n$cameraError",
+                color = OnSurfaceVariant,
+                fontSize = 16.sp,
+                textAlign = TextAlign.Center,
+            )
+        }
+        return
+    }
+
     Box(Modifier.fillMaxSize()) {
         // Layer 1: Camera preview
         AndroidView(
             factory = { ctx ->
                 PreviewView(ctx).also { previewView ->
-                    val analyzer = PoseAnalyzer(poseDetectorManager) { pose ->
-                        currentPose = pose
-                        if (pose != null) {
-                            processPose(pose, uiState.trackingState, viewModel)
+                    try {
+                        val analyzer = PoseAnalyzer(poseDetectorManager) { pose ->
+                            currentPose = pose
+                            if (pose != null) {
+                                processPose(pose, uiState.trackingState, viewModel)
+                            }
                         }
+                        cameraManager.startCamera(lifecycleOwner, previewView, analyzer)
+                    } catch (e: Exception) {
+                        cameraError = e.localizedMessage ?: "알 수 없는 오류"
                     }
-                    cameraManager.startCamera(lifecycleOwner, previewView, analyzer)
                 }
             },
             modifier = Modifier.fillMaxSize(),
@@ -282,14 +376,24 @@ private fun WaitingOverlay(currentSet: Int) {
                 .align(Alignment.TopCenter)
                 .padding(top = 60.dp),
         )
-        Text(
-            text = "양손을 머리 위로\n올려 시작하세요",
-            color = OnSurface,
-            fontSize = 28.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.align(Alignment.Center),
-        )
+        ) {
+            Text(
+                text = "양손을 머리 위로\n올려 시작하세요",
+                color = OnSurface,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "밝은 곳에서 사용하면 더 정확해요",
+                color = OnSurfaceVariant,
+                fontSize = 14.sp,
+            )
+        }
     }
 }
 

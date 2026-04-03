@@ -94,6 +94,9 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
                         popUpTo(Screen.Tracking.route) { inclusive = true }
                     }
                 },
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
             )
         }
 
