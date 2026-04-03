@@ -9,12 +9,19 @@ Example: python3 run-phases.py 0-mvp
 """
 
 import itertools
+import io
 import json
 import os
 import subprocess
 import sys
 import threading
 import time
+
+# Fix Windows console encoding
+if sys.stdout.encoding != "utf-8":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+if sys.stderr.encoding != "utf-8":
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Optional
@@ -92,7 +99,8 @@ def load_phase_prompt(task_dir: Path, phase_num: int) -> str:
 def git_run(*args, env: Optional[dict] = None) -> subprocess.CompletedProcess:
     run_env = {**os.environ, **env} if env else None
     return subprocess.run(
-        ["git", *args], cwd=str(ROOT), capture_output=True, text=True, env=run_env
+        ["git", *args], cwd=str(ROOT), capture_output=True, text=True,
+        encoding="utf-8", errors="replace", env=run_env
     )
 
 
@@ -264,6 +272,8 @@ def run_phase(task_dir: Path, phase: dict, preamble: str, gh_env: dict[str, str]
         cwd=str(ROOT),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=1800,  # 30 minutes per phase
         env={**os.environ, **gh_env} if gh_env else None,
     )
