@@ -77,7 +77,13 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
         }
 
         composable(Screen.Tracking.route) {
-            TrackingScreen()
+            TrackingScreen(
+                onNavigateToSummary = { workoutId ->
+                    navController.navigate(Screen.Summary.createRoute(workoutId)) {
+                        popUpTo(Screen.Tracking.route) { inclusive = true }
+                    }
+                },
+            )
         }
 
         composable(
