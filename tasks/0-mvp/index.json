@@ -1,0 +1,21 @@
+{
+  "project": "moofit",
+  "task": "mvp",
+  "prompt": "MoFit MVP 전체 구현 — Android 네이티브 피트니스 앱 (스쿼트 트래킹, 기록, 프로필)",
+  "totalPhases": 12,
+  "created_at": "2026-04-03T18:10:00+0900",
+  "phases": [
+    { "phase": 0, "name": "project-setup", "status": "pending" },
+    { "phase": 1, "name": "data-layer", "status": "pending" },
+    { "phase": 2, "name": "theme-navigation", "status": "pending" },
+    { "phase": 3, "name": "onboarding", "status": "pending" },
+    { "phase": 4, "name": "home", "status": "pending" },
+    { "phase": 5, "name": "tracking-camera", "status": "pending" },
+    { "phase": 6, "name": "tracking-logic", "status": "pending" },
+    { "phase": 7, "name": "tracking-ui", "status": "pending" },
+    { "phase": 8, "name": "summary", "status": "pending" },
+    { "phase": 9, "name": "record", "status": "pending" },
+    { "phase": 10, "name": "profile", "status": "pending" },
+    { "phase": 11, "name": "polish", "status": "pending" }
+  ]
+}
