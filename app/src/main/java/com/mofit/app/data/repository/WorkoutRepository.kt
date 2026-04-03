@@ -9,11 +9,13 @@ import com.mofit.app.data.local.MofitDatabase
 import com.mofit.app.domain.model.SetRecord
 import com.mofit.app.domain.model.WorkoutRecord
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
 interface WorkoutRepository {
+    fun getById(id: Long): Flow<WorkoutRecord?>
     fun getByDate(date: String): Flow<List<WorkoutRecord>>
     fun getRecent(days: Int): Flow<List<WorkoutRecord>>
     suspend fun save(record: WorkoutRecord): Long
@@ -28,6 +30,16 @@ class WorkoutRepositoryImpl @Inject constructor(
     private val workoutDao: WorkoutRecordDao,
     private val setDao: SetRecordDao
 ) : WorkoutRepository {
+
+    override fun getById(id: Long): Flow<WorkoutRecord?> =
+        combine(
+            workoutDao.getById(id),
+            setDao.getByWorkoutId(id)
+        ) { entity, setEntities ->
+            entity?.toDomain()?.copy(
+                sets = setEntities.map { it.toDomain() }
+            )
+        }
 
     override fun getByDate(date: String): Flow<List<WorkoutRecord>> =
         workoutDao.getByDate(date).map { list -> list.map { it.toDomain() } }
@@ -82,6 +94,13 @@ class WorkoutRepositoryImpl @Inject constructor(
         restSec = restSec,
         isManual = isManual,
         createdAt = createdAt
+    )
+
+    private fun SetRecordEntity.toDomain() = SetRecord(
+        setNumber = setNumber,
+        reps = reps,
+        durationSec = durationSec,
+        restSec = restSec
     )
 
     private fun SetRecord.toEntity(workoutId: Long) = SetRecordEntity(

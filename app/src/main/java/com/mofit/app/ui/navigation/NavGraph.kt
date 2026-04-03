@@ -16,6 +16,7 @@ import androidx.navigation.navArgument
 import com.mofit.app.data.repository.UserRepository
 import com.mofit.app.ui.onboarding.OnboardingScreen
 import com.mofit.app.ui.onboarding.OnboardingViewModel
+import com.mofit.app.ui.summary.SummaryScreen
 import com.mofit.app.ui.tracking.TrackingScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -90,8 +91,13 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
             route = Screen.Summary.route,
             arguments = listOf(navArgument("workoutId") { type = NavType.LongType }),
         ) {
-            // Placeholder — phase 8에서 구현
-            androidx.compose.material3.Text("요약")
+            SummaryScreen(
+                onNavigateHome = {
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(Screen.Main.route) { inclusive = true }
+                    }
+                },
+            )
         }
 
         composable(Screen.Profile.route) {

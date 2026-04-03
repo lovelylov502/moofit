@@ -16,6 +16,9 @@ interface WorkoutRecordDao {
     @Query("SELECT * FROM workout_record WHERE date >= date('now', '-' || :days || ' days') ORDER BY date DESC, createdAt DESC")
     fun getRecent(days: Int): Flow<List<WorkoutRecordEntity>>
 
+    @Query("SELECT * FROM workout_record WHERE id = :id")
+    fun getById(id: Long): Flow<WorkoutRecordEntity?>
+
     @Query("SELECT * FROM workout_record ORDER BY date DESC, createdAt DESC")
     fun getAll(): Flow<List<WorkoutRecordEntity>>
 
