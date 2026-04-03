@@ -22,6 +22,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.mofit.app.ui.home.HomeScreen
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Home("tab_home", "홈", Icons.Default.Home),
@@ -65,10 +66,10 @@ fun MainScreen(
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(Tab.Home.route) {
-                // Placeholder — phase 4에서 구현
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("홈")
-                }
+                HomeScreen(
+                    onNavigateToTracking = onNavigateToTracking,
+                    onNavigateToProfile = onNavigateToProfile,
+                )
             }
             composable(Tab.Record.route) {
                 // Placeholder — phase 9에서 구현

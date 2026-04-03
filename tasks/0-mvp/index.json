@@ -36,7 +36,9 @@
     {
       "phase": 4,
       "name": "home",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-04-03T18:34:39+0900",
+      "completed_at": "2026-04-03T19:00:00+0900"
     },
     {
       "phase": 5,
