@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Mofit" parent="android:Theme.Material.NoActionBar" />
+</resources>
