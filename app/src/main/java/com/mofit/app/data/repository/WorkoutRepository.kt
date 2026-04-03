@@ -17,11 +17,13 @@ import javax.inject.Singleton
 interface WorkoutRepository {
     fun getById(id: Long): Flow<WorkoutRecord?>
     fun getByDate(date: String): Flow<List<WorkoutRecord>>
+    fun getAll(): Flow<List<WorkoutRecord>>
     fun getRecent(days: Int): Flow<List<WorkoutRecord>>
     suspend fun save(record: WorkoutRecord): Long
     suspend fun delete(id: Long)
     fun getTotalWorkoutDays(): Flow<Int>
     fun getAverageVolume(): Flow<Double>
+    fun getWorkoutDatesByMonth(yearMonth: String): Flow<List<String>>
 }
 
 @Singleton
@@ -43,6 +45,9 @@ class WorkoutRepositoryImpl @Inject constructor(
 
     override fun getByDate(date: String): Flow<List<WorkoutRecord>> =
         workoutDao.getByDate(date).map { list -> list.map { it.toDomain() } }
+
+    override fun getAll(): Flow<List<WorkoutRecord>> =
+        workoutDao.getAll().map { list -> list.map { it.toDomain() } }
 
     override fun getRecent(days: Int): Flow<List<WorkoutRecord>> =
         workoutDao.getRecent(days).map { list -> list.map { it.toDomain() } }
@@ -69,6 +74,9 @@ class WorkoutRepositoryImpl @Inject constructor(
             if (list.isEmpty()) 0.0
             else list.sumOf { it.totalReps * it.weightKg } / list.size
         }
+
+    override fun getWorkoutDatesByMonth(yearMonth: String): Flow<List<String>> =
+        workoutDao.getWorkoutDatesByMonth(yearMonth)
 
     private fun WorkoutRecordEntity.toDomain() = WorkoutRecord(
         id = id,

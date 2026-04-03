@@ -23,6 +23,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mofit.app.ui.home.HomeScreen
+import com.mofit.app.ui.record.RecordScreen
 
 enum class Tab(val route: String, val label: String, val icon: ImageVector) {
     Home("tab_home", "홈", Icons.Default.Home),
@@ -33,6 +34,7 @@ enum class Tab(val route: String, val label: String, val icon: ImageVector) {
 fun MainScreen(
     onNavigateToTracking: () -> Unit,
     onNavigateToProfile: () -> Unit,
+    onNavigateToManualInput: (workoutId: Long?) -> Unit = {},
 ) {
     val tabNavController = rememberNavController()
     val navBackStackEntry by tabNavController.currentBackStackEntryAsState()
@@ -72,10 +74,9 @@ fun MainScreen(
                 )
             }
             composable(Tab.Record.route) {
-                // Placeholder — phase 9에서 구현
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("기록")
-                }
+                RecordScreen(
+                    onNavigateToManualInput = onNavigateToManualInput,
+                )
             }
         }
     }

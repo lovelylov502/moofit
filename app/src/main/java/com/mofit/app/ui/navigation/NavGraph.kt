@@ -16,6 +16,7 @@ import androidx.navigation.navArgument
 import com.mofit.app.data.repository.UserRepository
 import com.mofit.app.ui.onboarding.OnboardingScreen
 import com.mofit.app.ui.onboarding.OnboardingViewModel
+import com.mofit.app.ui.record.ManualInputScreen
 import com.mofit.app.ui.summary.SummaryScreen
 import com.mofit.app.ui.tracking.TrackingScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,6 +30,11 @@ sealed class Screen(val route: String) {
         fun createRoute(workoutId: Long) = "summary/$workoutId"
     }
     object Profile : Screen("profile")
+    object ManualInput : Screen("manual_input?workoutId={workoutId}") {
+        fun createRoute(workoutId: Long? = null): String {
+            return if (workoutId != null) "manual_input?workoutId=$workoutId" else "manual_input"
+        }
+    }
 }
 
 @HiltViewModel
@@ -74,6 +80,9 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
                 onNavigateToProfile = {
                     navController.navigate(Screen.Profile.route)
                 },
+                onNavigateToManualInput = { workoutId ->
+                    navController.navigate(Screen.ManualInput.createRoute(workoutId))
+                },
             )
         }
 
@@ -97,6 +106,22 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
                         popUpTo(Screen.Main.route) { inclusive = true }
                     }
                 },
+            )
+        }
+
+        composable(
+            route = Screen.ManualInput.route,
+            arguments = listOf(
+                navArgument("workoutId") {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                },
+            ),
+        ) { backStackEntry ->
+            val workoutId = backStackEntry.arguments?.getLong("workoutId") ?: 0L
+            ManualInputScreen(
+                workoutId = if (workoutId > 0) workoutId else null,
+                onBack = { navController.popBackStack() },
             )
         }
 

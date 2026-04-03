@@ -22,6 +22,9 @@ interface WorkoutRecordDao {
     @Query("SELECT * FROM workout_record ORDER BY date DESC, createdAt DESC")
     fun getAll(): Flow<List<WorkoutRecordEntity>>
 
+    @Query("SELECT DISTINCT date FROM workout_record WHERE date LIKE :yearMonth || '%'")
+    fun getWorkoutDatesByMonth(yearMonth: String): Flow<List<String>>
+
     @Insert
     suspend fun insert(record: WorkoutRecordEntity): Long
 
