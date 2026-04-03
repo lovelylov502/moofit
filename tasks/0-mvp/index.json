@@ -29,7 +29,9 @@
     {
       "phase": 3,
       "name": "onboarding",
-      "status": "pending"
+      "status": "completed",
+      "started_at": "2026-04-03T18:32:17+0900",
+      "completed_at": "2026-04-03T19:10:00+0900"
     },
     {
       "phase": 4,

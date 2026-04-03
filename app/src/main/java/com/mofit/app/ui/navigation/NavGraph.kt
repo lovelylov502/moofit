@@ -14,6 +14,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.mofit.app.data.repository.UserRepository
+import com.mofit.app.ui.onboarding.OnboardingScreen
+import com.mofit.app.ui.onboarding.OnboardingViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -51,8 +53,15 @@ fun NavGraph(viewModel: NavViewModel = hiltViewModel()) {
 
     NavHost(navController = navController, startDestination = startDestination!!) {
         composable(Screen.Onboarding.route) {
-            // Placeholder — phase 3에서 구현
-            androidx.compose.material3.Text("온보딩")
+            val viewModel: OnboardingViewModel = hiltViewModel()
+            OnboardingScreen(
+                viewModel = viewModel,
+                onComplete = {
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(Screen.Onboarding.route) { inclusive = true }
+                    }
+                },
+            )
         }
 
         composable(Screen.Main.route) {
